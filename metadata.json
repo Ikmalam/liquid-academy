@@ -1,0 +1,6 @@
+{
+  "name": "Kognisia",
+  "description": "Aplikasi belajar UTBK-SNBT adaptif dari fundamental hingga master dengan 4 kubu materi, latihan custom per subtes, tryout mini dan normal, serta analitik pemahaman.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

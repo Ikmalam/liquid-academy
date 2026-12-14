@@ -1,0 +1,161 @@
+{
+  "entities": {
+    "ChapterProgress": {
+      "title": "ChapterProgress",
+      "description": "Tracks sequential unlock and completion state for each curriculum chapter per user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "chapterId": { "type": "string", "description": "Unique chapter identifier." },
+        "kubuId": {
+          "type": "string",
+          "enum": ["LOGIKA", "MATEMATIS", "INDO", "INGGRIS"],
+          "description": "One of the 4 curriculum domains."
+        },
+        "unlocked": { "type": "boolean" },
+        "completed": { "type": "boolean" },
+        "bestGateCorrect": { "type": "integer" },
+        "bestGateTotal": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "chapterId", "kubuId", "unlocked", "completed", "bestGateCorrect", "bestGateTotal", "createdAt", "updatedAt"]
+    },
+    "QuestionMastery": {
+      "title": "QuestionMastery",
+      "description": "Tracks per-question wrong count, recovery streak, and mastery state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "questionId": { "type": "string" },
+        "subtestCode": {
+          "type": "string",
+          "enum": ["PU", "PPU", "PBM", "PK", "LBI", "LBE", "PM"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["WRONG", "LEARNING", "MASTERED"]
+        },
+        "wrongCount": { "type": "integer" },
+        "correctStreak": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "questionId", "subtestCode", "status", "wrongCount", "correctStreak", "createdAt", "updatedAt"]
+    },
+    "SubtestStat": {
+      "title": "SubtestStat",
+      "description": "Tracks dynamic 0-100 comprehension percentage and pending error recovery count per subtest.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subtestCode": {
+          "type": "string",
+          "enum": ["PU", "PPU", "PBM", "PK", "LBI", "LBE", "PM"]
+        },
+        "masteryPct": { "type": "number" },
+        "lastDelta": { "type": "number" },
+        "totalAnswered": { "type": "integer" },
+        "totalCorrect": { "type": "integer" },
+        "wrongPendingCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subtestCode", "masteryPct", "lastDelta", "totalAnswered", "totalCorrect", "wrongPendingCount", "createdAt", "updatedAt"]
+    },
+    "TryoutRecord": {
+      "title": "TryoutRecord",
+      "description": "Saved tryout mini or normal exam session score and timing.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "mode": { "type": "string", "enum": ["MINI", "NORMAL"] },
+        "title": { "type": "string" },
+        "irtScore": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "durationSec": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "mode", "title", "irtScore", "correctCount", "totalQuestions", "durationSec", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Recent dynamic mastery delta log entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subtestCode": {
+          "type": "string",
+          "enum": ["PU", "PPU", "PBM", "PK", "LBI", "LBE", "PM"]
+        },
+        "delta": { "type": "number" },
+        "summary": { "type": "string" },
+        "positive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subtestCode", "delta", "summary", "positive", "createdAt"]
+    },
+    "SocialPost": {
+      "title": "SocialPost",
+      "description": "In-app community study post in Medsos Kognisia.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "category": {
+          "type": "string",
+          "enum": ["INDONESIA", "INGGRIS", "LOGIKA", "MATEMATIKA", "TIPS"]
+        },
+        "content": { "type": "string" },
+        "likedBy": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "category", "content", "likedBy", "createdAt", "updatedAt"]
+    },
+    "SocialComment": {
+      "title": "SocialComment",
+      "description": "Reply comment under a Medsos study post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "authorName", "content", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/chapterProgress/{chapterId}": {
+      "schema": { "$ref": "#/entities/ChapterProgress" },
+      "description": "User-scoped chapter progression and Mastery Gate status."
+    },
+    "/users/{userId}/questionMastery/{questionId}": {
+      "schema": { "$ref": "#/entities/QuestionMastery" },
+      "description": "User-scoped per-question error history and recovery mastery."
+    },
+    "/users/{userId}/subtestStats/{subtestCode}": {
+      "schema": { "$ref": "#/entities/SubtestStat" },
+      "description": "User-scoped comprehension score (0-100%) per UTBK subtest."
+    },
+    "/users/{userId}/tryoutHistory/{sessionId}": {
+      "schema": { "$ref": "#/entities/TryoutRecord" },
+      "description": "User-scoped Tryout Mini and Tryout Normal results."
+    },
+    "/users/{userId}/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "User-scoped live mastery delta activity feed."
+    },
+    "/socialPosts/{postId}": {
+      "schema": { "$ref": "#/entities/SocialPost" },
+      "description": "Community feed posts for Kognisia integrated Medsos."
+    },
+    "/socialPosts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/SocialComment" },
+      "description": "Replies under a community study post."
+    }
+  }
+}
